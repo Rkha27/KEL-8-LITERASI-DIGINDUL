@@ -10,7 +10,7 @@
   const STORAGE_CART_KEY = "titipdonk_cart_v1";
   const STORAGE_HISTORY_KEY = "titipdonk_orders_v1";
 
-  // 9 Dressings matching Kantin Ambam sign (only for Nasi Chicken Celup)
+  
   const SAUCES = [
     {
       id: "hot-lava",
@@ -95,7 +95,7 @@
     }
   ];
 
-  // Exact menu list from Kantin Ambam board (only Nasi Chicken Celup has dressing!)
+  
   const MENU_ITEMS = [
     {
       id: "celup-dada-paha",
@@ -153,7 +153,7 @@
     }
   ];
 
-  // Shared Helpers
+  
   function formatRupiah(amount) {
     return "Rp " + Number(amount || 0).toLocaleString("id-ID");
   }
@@ -197,9 +197,7 @@
     return BASE_DELIVERY_FEE + (safeFloor - 1) * FLOOR_STEP_FEE;
   }
 
-  // =========================================================================
-  // PAGE 1: INTRO / SHOWCASE PAGE (NO PRICES)
-  // =========================================================================
+  
   function initIntroPage() {
     const introSauceGrid = document.getElementById("intro-sauce-grid");
     const introMenuGrid = document.getElementById("intro-menu-grid");
@@ -278,9 +276,7 @@
     renderIntroMenu();
   }
 
-  // =========================================================================
-  // PAGE 2: ORDER PAGE (WITH PRICES, REAL PHOTO SWITCHER, CART, FST 8F, QRIS)
-  // =========================================================================
+  
   function initOrderPage() {
     const state = {
       activeCategory: "all",
@@ -384,9 +380,7 @@
       }, 2600);
     }
 
-    // -----------------------------------------------------------------------
-    // Real Photo Switcher for Nasi Chicken Celup (Part + 0, 1, or 2 Dressings!)
-    // -----------------------------------------------------------------------
+    
     function getPartSlug(c) {
       if (c.item?.fixedPartSlug) return c.item.fixedPartSlug;
       if (c.selectedPart === "Paha Atas") return "paha-atas";
@@ -410,7 +404,7 @@
           : `assets/celup/${partSlug}/polos.jpg`;
       }
 
-      // If Pisah di Cup, keep crispy chicken plain photo for that part
+      
       if (c.sauceStyle === "Pisah di Cup") {
         return `assets/celup/${partSlug}/polos.jpg`;
       }
@@ -472,9 +466,7 @@
       }
     }
 
-    // -----------------------------------------------------------------------
-    // Menu Grid
-    // -----------------------------------------------------------------------
+   
     function renderMenu() {
       const query = state.searchQuery.trim().toLowerCase();
       const filtered = MENU_ITEMS.filter((item) => {
@@ -531,9 +523,7 @@
         .join("");
     }
 
-    // -----------------------------------------------------------------------
-    // Dressing Customizer Pop-up (Only for Nasi Chicken Celup)
-    // -----------------------------------------------------------------------
+
     function openSauceModal(itemId, presetOptions = {}) {
       const item = getMenuById(itemId);
       if (!item || !item.supportsSauce) return;
@@ -847,9 +837,7 @@
         .join("");
     }
 
-    // -----------------------------------------------------------------------
-    // Checkout & 8-Floor FST Delivery
-    // -----------------------------------------------------------------------
+   
     function renderFloorGrid() {
       const floors = Array.from({ length: MAX_FLOOR }, (_, i) => i + 1);
       el.floorGrid.innerHTML = floors
