@@ -1,12 +1,12 @@
 (() => {
   "use strict";
 
-  const TWO_SAUCE_EXTRA = 2000;
+  const TWO_SAUCE_EXTRA = 0;
   const BASE_DELIVERY_FEE = 1000;
   const FLOOR_STEP_FEE = 500;
   const MAX_FLOOR = 8;
   const BUILDING_NAME = "Gedung Fakultas Sains dan Teknologi";
-  const WARUNG_WA_NUMBER = "6281234567890";
+  const WARUNG_WA_NUMBER = "6281230951356";
   const STORAGE_CART_KEY = "titipdonk_cart_v1";
   const STORAGE_HISTORY_KEY = "titipdonk_orders_v1";
 
@@ -1012,7 +1012,7 @@
           ? `
           <div class="transfer-info-box">
             <strong>🏦 Transfer Bank / DANA Kantin Ambam</strong>
-            <span>DANA / BCA: <strong>0812-3456-7890 (a.n. TitipDonk / Kantin Ambam)</strong></span>
+            <span>DANA / Konfirmasi Transfer: <strong>0812-3095-1356 (a.n. TitipDonk / Kantin Ambam)</strong></span>
             <span>Nominal Transfer: <strong>${formatRupiah(order.total)}</strong></span>
           </div>
         `
