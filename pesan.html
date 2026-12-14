@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan Makanan — TitipDonk (Kantin Ambam)</title>
+  <meta
+    name="description"
+    content="Halaman pemesanan TitipDonk untuk menu Kantin Ambam. Pesan Nasi Chicken Celup (Dada, Paha Atas, Paha Bawah, Sayap) dengan 1 atau 2 dressing, Pok-Pok, Nugget, dan Nasi Gila."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="order">
+  <!-- Header / Navigation -->
+  <header class="navbar" id="top">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand" aria-label="Kembali ke Beranda TitipDonk">
+        <img
+          src="assets/logo-titipdonk.png"
+          alt="Logo TitipDonk"
+          class="brand-logo"
+        />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-sub">Pesan Kantin Ambam</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Pemesanan">
+        <a href="index.html">← Info Warung</a>
+        <a href="#menu">Daftar Menu</a>
+        <button type="button" class="nav-link-btn" id="open-history-btn">
+          Riwayat <span class="pill-count" id="history-count" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="cart-trigger"
+          id="open-cart-btn"
+          aria-label="Buka keranjang pesanan"
+        >
+          <span class="cart-icon" aria-hidden="true">🛒</span>
+          <span class="cart-label">Keranjang</span>
+          <span class="cart-badge" id="nav-cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Order Page Banner -->
+    <section class="order-banner">
+      <div class="container order-banner-inner">
+        <div>
+          <span class="eyebrow">TITIPDONK × KANTIN AMBAM • KHUSUS ANTAR GEDUNG FST (LT. 1–8)</span>
+          <h1>Pilih Menu &amp; Pesan Sekarang</h1>
+          <p>
+            Topping <strong>dressing</strong> khusus tersedia untuk menu
+            <strong>Nasi Chicken Celup</strong> (pilih bagian ayam &amp; 1 atau 2 dressing,
+            foto langsung berubah). Untuk <em>Nasi Chicken Pok-Pok</em>, <em>Nasi Nugget</em>,
+            dan <em>Nasi Gila</em> langsung klik <strong>+ Tambah</strong>!
+          </p>
+        </div>
+
+        <div class="combo-quick-strip" id="combo-preset-list">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu & Ordering Section -->
+    <section class="section section-menu" id="menu">
+      <div class="container">
+        <div class="section-header menu-header">
+          <div>
+            <span class="eyebrow">DAFTAR HARGA &amp; MENU KANTIN AMBAM</span>
+            <h2>Mau Titip Pesan Apa Hari Ini?</h2>
+          </div>
+
+          <div class="menu-controls">
+            <label class="search-box" aria-label="Cari menu">
+              <span aria-hidden="true">🔍</span>
+              <input
+                type="search"
+                id="menu-search"
+                placeholder="Cari chicken celup, pok-pok, nasi gila..."
+                autocomplete="off"
+              />
+            </label>
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="category-tabs" role="tablist" aria-label="Kategori Menu">
+          <button type="button" class="tab-btn active" data-category="all" role="tab" aria-selected="true">
+            Semua Menu
+          </button>
+          <button type="button" class="tab-btn" data-category="celup" role="tab" aria-selected="false">
+            🍗 Nasi Chicken Celup (Pakai Dressing)
+          </button>
+          <button type="button" class="tab-btn" data-category="lainnya" role="tab" aria-selected="false">
+            🍛 Pok-Pok, Nugget &amp; Nasi Gila
+          </button>
+        </div>
+
+        <!-- Menu Items Grid (With Prices) -->
+        <div class="menu-grid" id="menu-grid">
+          <!-- Populated by app.js -->
+        </div>
+
+        <div class="empty-state" id="menu-empty" hidden>
+          <p>Menu yang kamu cari tidak ditemukan. Coba kata kunci lain ya!</p>
+          <button type="button" class="btn btn-outline" id="reset-filter-btn">
+            Tampilkan Semua Menu
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>TitipDonk — Titip Pesan Menu Kantin Ambam</strong>
+        <p>Pengantaran khusus Gedung Fakultas Sains dan Teknologi (Lantai 1–8).</p>
+      </div>
+      <div class="footer-meta">
+        <span><a href="index.html" class="footer-link">← Kembali ke Halaman Pengenalan</a></span>
+        <span>WhatsApp TitipDonk: 0812-3456-7890</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Cart Bar -->
+  <div class="mobile-cart-bar" id="mobile-cart-bar" hidden>
+    <div class="mobile-cart-info">
+      <strong id="mobile-cart-count">0 item</strong>
+      <span id="mobile-cart-total">Rp 0</span>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="mobile-open-cart">
+      Lihat Keranjang
+    </button>
+  </div>
+
+  <!-- Backdrop -->
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <!-- Cart Slide-Over Drawer -->
+  <aside
+    class="cart-drawer"
+    id="cart-drawer"
+    aria-label="Keranjang Belanja"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <h2>Keranjang TitipDonk</h2>
+        <p id="drawer-subtitle">Pilih menu favoritmu</p>
+      </div>
+      <button
+        type="button"
+        class="icon-btn"
+        id="close-cart-btn"
+        aria-label="Tutup keranjang"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="drawer-body" id="cart-items-container">
+      <!-- Populated by app.js -->
+    </div>
+
+    <div class="drawer-footer" id="cart-footer" hidden>
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span>Subtotal Menu</span>
+          <strong id="cart-subtotal">Rp 0</strong>
+        </div>
+        <div class="summary-row summary-note">
+          <span>Ongkir Gedung FST</span>
+          <span>Mulai Rp 1.000 (Lt. 1)</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="proceed-checkout-btn">
+        Lanjut Pilih Lantai &amp; Bayar →
+      </button>
+    </div>
+  </aside>
+
+  <!-- Dressing Customizer Pop-Up Modal (Nasi Chicken Celup Only!) -->
+  <div
+    class="modal"
+    id="sauce-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sauce-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">KHUSUS NASI CHICKEN CELUP</span>
+          <h2 id="sauce-modal-title">Pilih Bagian Ayam &amp; Dressing</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="sauce-modal" aria-label="Tutup">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Real Photo Switcher Stage (Changes by Part AND Dressing!) -->
+        <div class="visualizer-card">
+          <div class="visualizer-stage" id="dish-visualizer">
+            <img
+              id="visualizer-img"
+              src="assets/celup/dada/polos.jpg"
+              alt="Nasi Chicken Celup Polos"
+              class="visualizer-base-img"
+            />
+            <div class="visualizer-badge" id="visualizer-badge">
+              🍚 Polos — Belum ada topping dressing
+            </div>
+          </div>
+
+          <div class="visualizer-info">
+            <h3 id="modal-dish-name">Nasi Chicken Celup</h3>
+            <p id="modal-dish-desc">Deskripsi menu</p>
+            <strong class="modal-base-price" id="modal-dish-base-price">Rp 0</strong>
+            <div class="visualizer-legend" id="visualizer-legend">
+              Foto menampilkan potongan ayam &amp; nasi polos. Pilih bagian ayam &amp; dressing di bawah untuk melihat fotonya berubah!
+            </div>
+          </div>
+        </div>
+
+        <!-- Chicken Part Selector (Dada / Paha Atas / Paha Bawah — changes photo!) -->
+        <div class="form-section" id="part-selector-section" hidden>
+          <div class="form-section-head">
+            <h4>Pilih Potongan Ayam</h4>
+            <span class="req-pill">Foto menyesuaikan bagian ayam</span>
+          </div>
+          <div class="pill-toggle-group" id="part-options">
+            <label class="pill-radio">
+              <input type="radio" name="chicken-part" value="Dada" checked />
+              <span>Dada</span>
+            </label>
+            <label class="pill-radio">
+              <input type="radio" name="chicken-part" value="Paha Atas" />
+              <span>Paha Atas</span>
+            </label>
+            <label class="pill-radio">
+              <input type="radio" name="chicken-part" value="Paha Bawah" />
+              <span>Paha Bawah</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 1: 1 Macam vs 2 Macam Dressing -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <h4>1. Mau Berapa Macam Dressing?</h4>
+            <span class="req-pill">Pilih 1 atau 2</span>
+          </div>
+          <div class="sauce-count-options">
+            <label class="option-card">
+              <input type="radio" name="sauce-count" value="1" checked />
+              <div class="option-card-content">
+                <div class="option-card-top">
+                  <strong>1 Macam Dressing</strong>
+                  <span class="badge-price">Gratis</span>
+                </div>
+                <small>1 rasa dressing favorit disiram penuh</small>
+              </div>
+            </label>
+
+            <label class="option-card">
+              <input type="radio" name="sauce-count" value="2" />
+              <div class="option-card-content">
+                <div class="option-card-top">
+                  <strong>2 Macam Dressing (Mix)</strong>
+                  <span class="badge-price badge-accent">+Rp 2.000</span>
+                </div>
+                <small>Gabung 2 dressing dari 9 varian!</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2: Pilih Varian Dressing -->
+        <div class="form-section">
+          <div class="form-section-head">
+            <h4 id="sauce-pick-heading">2. Pilih Varian Dressing</h4>
+            <span class="selected-sauce-preview" id="selected-sauce-preview">Belum dipilih</span>
+          </div>
+
+          <div class="dual-slot-bar" id="dual-slot-bar" hidden>
+            <button type="button" class="slot-pill active" id="slot-btn-1" data-slot="1">
+              <span class="slot-label">Dressing ke-1 (Kiri)</span>
+              <strong id="slot-val-1">Belum dipilih</strong>
+            </button>
+            <span class="slot-plus" aria-hidden="true">+</span>
+            <button type="button" class="slot-pill" id="slot-btn-2" data-slot="2">
+              <span class="slot-label">Dressing ke-2 (Kanan)</span>
+              <strong id="slot-val-2">Belum dipilih</strong>
+            </button>
+          </div>
+
+          <div class="sauce-picker-grid" id="sauce-picker-grid">
+            <!-- Populated by app.js -->
+          </div>
+
+          <div class="sauce-style-box" id="sauce-style-box" hidden>
+            <span class="style-label">Penyajian 2 Dressing:</span>
+            <div class="pill-toggle-group">
+              <label class="pill-radio">
+                <input type="radio" name="sauce-style" value="Siram Half-Half" checked />
+                <span>Siram Half-Half (Kiri &amp; Kanan Ayam)</span>
+              </label>
+              <label class="pill-radio">
+                <input type="radio" name="sauce-style" value="Pisah di Cup" />
+                <span>Pisah di Cup (Cocol Sendiri)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Catatan -->
+        <div class="form-section">
+          <label for="item-note">
+            <h4>3. Catatan Tambahan (Opsional)</h4>
+          </label>
+          <input
+            type="text"
+            id="item-note"
+            class="text-input"
+            maxlength="80"
+            placeholder="Contoh: nasi setengah, saus agak banyak"
+          />
+        </div>
+      </div>
+
+      <div class="modal-footer customizer-footer">
+        <div class="qty-control" aria-label="Jumlah porsi">
+          <button type="button" id="modal-qty-minus" aria-label="Kurangi jumlah">−</button>
+          <span id="modal-qty-value">1</span>
+          <button type="button" id="modal-qty-plus" aria-label="Tambah jumlah">+</button>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-lg flex-1" id="add-customized-btn">
+          Pilih Dressing Dulu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div
+    class="modal"
+    id="checkout-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkout-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">KONFIRMASI PENGANTARAN TITIPDONK</span>
+          <h2 id="checkout-modal-title">Data Pemesan &amp; Lantai Tujuan</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="checkout-modal" aria-label="Tutup">
+          ✕
+        </button>
+      </div>
+
+      <form id="checkout-form" class="modal-body checkout-body">
+        <div class="checkout-columns">
+          <div class="checkout-fields">
+            <div class="field-group">
+              <label for="cust-name">Nama Pemesan *</label>
+              <input
+                type="text"
+                id="cust-name"
+                class="text-input"
+                required
+                placeholder="Contoh: Rakha (Mahasiswa FST)"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="cust-wa">Nomor WhatsApp *</label>
+              <input
+                type="tel"
+                id="cust-wa"
+                class="text-input"
+                required
+                placeholder="08xxxxxxxxxx"
+              />
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Gedung Tujuan Pengantaran</span>
+              <div class="fixed-building-box">
+                <div>
+                  <strong>🏛️ Gedung Fakultas Sains dan Teknologi</strong>
+                  <small>Khusus layanan antar langsung ke ruangan/selasar lantai (Lt. 1 – Lt. 8)</small>
+                </div>
+                <span class="badge-price badge-accent">Delivery Only</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="form-section-head">
+                <span class="field-label">Pilih Lantai Tujuan *</span>
+                <span class="selected-sauce-preview" id="selected-floor-preview">Lantai 1 • Ongkir Rp 1.000</span>
+              </div>
+              <div
+                class="floor-grid"
+                id="floor-grid"
+                role="radiogroup"
+                aria-label="Pilih Lantai Gedung Fakultas Sains dan Teknologi"
+              >
+                <!-- Populated by app.js -->
+              </div>
+              <input
+                type="text"
+                id="campus-location-detail"
+                class="text-input mt-xs"
+                placeholder="Detail ruang / lab / patokan di lantai tersebut (opsional)"
+              />
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="pickup-time">Jam Pengantaran</label>
+                <select id="pickup-time" class="text-input">
+                  <option value="Secepatnya (±10–15 menit)">Secepatnya (±10–15 menit)</option>
+                  <option value="Istirahat Siang (12.00 WIB)">Istirahat Siang (12.00 WIB)</option>
+                  <option value="Sesi Sore (15.30 WIB)">Sesi Sore (15.30 WIB)</option>
+                  <option value="Sore / Pulang Kuliah (17.30 WIB)">Sore / Pulang Kuliah (17.30 WIB)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="payment-method">Metode Pembayaran</label>
+                <select id="payment-method" class="text-input">
+                  <option value="QRIS">QRIS (Langsung Scan di Web)</option>
+                  <option value="Tunai (COD)">Tunai saat Diantar (COD)</option>
+                  <option value="Transfer Bank / Dana">Transfer Bank / E-Wallet</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="payment-preview-box" id="checkout-payment-preview">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <div class="checkout-summary-card">
+            <h3>Ringkasan Pesanan</h3>
+            <div class="checkout-items-list" id="checkout-items-list">
+              <!-- Populated by app.js -->
+            </div>
+            <div class="checkout-totals">
+              <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="checkout-subtotal">Rp 0</span>
+              </div>
+              <div class="summary-row">
+                <span>Ongkos Antar</span>
+                <span id="checkout-delivery-fee">Rp 0</span>
+              </div>
+              <div class="summary-row total-row">
+                <strong>Total Bayar</strong>
+                <strong id="checkout-total">Rp 0</strong>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+              Buat Pesanan Sekarang
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Receipt / Success Modal -->
+  <div
+    class="modal"
+    id="receipt-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="receipt-title"
+    hidden
+  >
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">PESANAN DITERIMA</span>
+          <h2 id="receipt-title">Struk Pemesanan TitipDonk</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="receipt-modal" aria-label="Tutup">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-body receipt-body" id="receipt-content">
+        <!-- Populated by app.js -->
+      </div>
+
+      <div class="modal-footer receipt-footer">
+        <button type="button" class="btn btn-outline" id="copy-receipt-btn">
+          📋 Salin Struk
+        </button>
+        <a
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-whatsapp"
+          id="send-wa-btn"
+        >
+          💬 Kirim ke WhatsApp TitipDonk
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order History Modal -->
+  <div
+    class="modal"
+    id="history-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="history-title"
+    hidden
+  >
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">RIWAYAT PERANGKAT INI</span>
+          <h2 id="history-title">Pesanan Terakhir Kamu</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="history-modal" aria-label="Tutup">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body" id="history-list">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
