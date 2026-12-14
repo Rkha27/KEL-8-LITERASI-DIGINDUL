@@ -6,8 +6,6 @@
   const FLOOR_STEP_FEE = 500;
   const MAX_FLOOR = 8;
   const BUILDING_NAME = "Gedung Fakultas Sains dan Teknologi";
-  const MERCHANT_NAME = "TITIPDONK × KANTIN AMBAM";
-  const MERCHANT_NMID = "ID1020304050607";
   const WARUNG_WA_NUMBER = "6281234567890";
   const STORAGE_CART_KEY = "titipdonk_cart_v1";
   const STORAGE_HISTORY_KEY = "titipdonk_orders_v1";
@@ -94,27 +92,6 @@
       heat: "Pedas Gurih",
       bg: "#dcfce7",
       desc: "Sambal cabai hijau gurih harum yang sedap disantap dengan nasi hangat."
-    }
-  ];
-
-  const COMBO_PRESETS = [
-    {
-      id: "lava-keju",
-      title: "Hot Lava × Keju",
-      sauces: ["hot-lava", "keju"],
-      tag: "Pedas menyala ketemu keju creamy"
-    },
-    {
-      id: "mentai-blackpapper",
-      title: "Mentai × Blackpapper",
-      sauces: ["mentai", "blackpapper"],
-      tag: "Creamy mentai ketemu lada hitam"
-    },
-    {
-      id: "bbq-mayo",
-      title: "BBQ × Mayonaise",
-      sauces: ["bbq", "mayonaise"],
-      tag: "Smokey manis lembut favorit"
     }
   ];
 
@@ -326,7 +303,6 @@
     };
 
     const el = {
-      comboPresetList: document.getElementById("combo-preset-list"),
       menuGrid: document.getElementById("menu-grid"),
       menuEmpty: document.getElementById("menu-empty"),
       menuSearch: document.getElementById("menu-search"),
@@ -380,9 +356,7 @@
       floorGrid: document.getElementById("floor-grid"),
       selectedFloorPreview: document.getElementById("selected-floor-preview"),
       campusLocationDetail: document.getElementById("campus-location-detail"),
-      pickupTime: document.getElementById("pickup-time"),
       paymentMethod: document.getElementById("payment-method"),
-      checkoutPaymentPreview: document.getElementById("checkout-payment-preview"),
       checkoutItemsList: document.getElementById("checkout-items-list"),
       checkoutSubtotal: document.getElementById("checkout-subtotal"),
       checkoutDeliveryFee: document.getElementById("checkout-delivery-fee"),
@@ -499,22 +473,8 @@
     }
 
     // -----------------------------------------------------------------------
-    // Presets & Menu Grid
+    // Menu Grid
     // -----------------------------------------------------------------------
-    function renderPresets() {
-      if (!el.comboPresetList) return;
-      el.comboPresetList.innerHTML = COMBO_PRESETS.map((preset) => {
-        const s1 = getSauceById(preset.sauces[0]);
-        const s2 = getSauceById(preset.sauces[1]);
-        return `
-          <button type="button" class="preset-btn" data-preset-id="${preset.id}">
-            <strong>${s1.emoji} ${escapeHtml(s1.shortName)} + ${s2.emoji} ${escapeHtml(s2.shortName)}</strong>
-            <span>${escapeHtml(preset.title)} • ${escapeHtml(preset.tag)}</span>
-          </button>
-        `;
-      }).join("");
-    }
-
     function renderMenu() {
       const query = state.searchQuery.trim().toLowerCase();
       const filtered = MENU_ITEMS.filter((item) => {
@@ -888,133 +848,8 @@
     }
 
     // -----------------------------------------------------------------------
-    // Checkout, 8-Floor FST Delivery & On-Web QRIS
+    // Checkout & 8-Floor FST Delivery
     // -----------------------------------------------------------------------
-    function buildQrisSvg(payload, label = "QRIS") {
-      const size = 25;
-      const cells = Array.from({ length: size }, () => Array(size).fill(false));
-      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
-      const placeFinder = (top, left) => {
-        for (let r = -1; r <= 7; r += 1) {
-          for (let c = -1; c <= 7; c += 1) {
-            const rr = top + r;
-            const cc = left + c;
-            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            reserved[rr][cc] = true;
-            const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
-            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
-            const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            cells[rr][cc] = inOuter && (onBorder || inCenter);
-          }
-        }
-      };
-
-      placeFinder(0, 0);
-      placeFinder(0, size - 7);
-      placeFinder(size - 7, 0);
-
-      for (let r = 16; r <= 20; r += 1) {
-        for (let c = 16; c <= 20; c += 1) {
-          reserved[r][c] = true;
-          const onEdge = r === 16 || r === 20 || c === 16 || c === 20;
-          cells[r][c] = onEdge || (r === 18 && c === 18);
-        }
-      }
-
-      for (let i = 8; i < size - 8; i += 1) {
-        reserved[6][i] = true;
-        reserved[i][6] = true;
-        cells[6][i] = i % 2 === 0;
-        cells[i][6] = i % 2 === 0;
-      }
-
-      let hash = 2166136261;
-      for (let i = 0; i < payload.length; i += 1) {
-        hash ^= payload.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      for (let r = 0; r < size; r += 1) {
-        for (let c = 0; c < size; c += 1) {
-          if (reserved[r][c]) continue;
-          hash ^= (r * 31 + c * 17) & 0xff;
-          hash = Math.imul(hash, 16777619);
-          cells[r][c] = ((hash >>> 15) & 1) === 1;
-        }
-      }
-
-      const rects = [];
-      for (let r = 0; r < size; r += 1) {
-        for (let c = 0; c < size; c += 1) {
-          if (cells[r][c]) {
-            rects.push(`<rect x="${c + 1}" y="${r + 1}" width="1" height="1" />`);
-          }
-        }
-      }
-
-      const viewSize = size + 2;
-      return `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewSize} ${viewSize}" role="img" aria-label="${escapeHtml(label)}">
-          <rect width="${viewSize}" height="${viewSize}" fill="#ffffff" />
-          <g fill="#1f1712">
-            ${rects.join("")}
-          </g>
-        </svg>
-      `;
-    }
-
-    function downloadQrisPng(order) {
-      const payload = `000201010212|${MERCHANT_NAME}|${MERCHANT_NMID}|${order.orderNumber}|${order.total}`;
-      const svgMarkup = buildQrisSvg(payload, `QRIS ${order.orderNumber}`);
-      const svgBlob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(svgBlob);
-      const img = new Image();
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 480;
-        canvas.height = 580;
-        const ctx = canvas.getContext("2d");
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = "#1f1712";
-        ctx.font = "bold 22px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(MERCHANT_NAME, 240, 44);
-
-        ctx.fillStyle = "#66584d";
-        ctx.font = "14px sans-serif";
-        ctx.fillText(`QRIS • NMID: ${MERCHANT_NMID}`, 240, 70);
-
-        ctx.drawImage(img, 60, 95, 360, 360);
-
-        ctx.fillStyle = "#e84a27";
-        ctx.font = "bold 24px sans-serif";
-        ctx.fillText(`Total: ${formatRupiah(order.total)}`, 240, 495);
-
-        ctx.fillStyle = "#66584d";
-        ctx.font = "14px sans-serif";
-        ctx.fillText(`Pesanan #${order.orderNumber} • FST Lt.${order.floor}`, 240, 528);
-
-        URL.revokeObjectURL(url);
-        const link = document.createElement("a");
-        link.download = `QRIS-TitipDonk-${order.orderNumber}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-        showToast("Gambar QRIS berhasil disimpan!");
-      };
-
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        showToast("Gagal mengunduh gambar QRIS.");
-      };
-
-      img.src = url;
-    }
-
     function renderFloorGrid() {
       const floors = Array.from({ length: MAX_FLOOR }, (_, i) => i + 1);
       el.floorGrid.innerHTML = floors
@@ -1035,43 +870,6 @@
           `;
         })
         .join("");
-    }
-
-    function renderCheckoutPaymentPreview(grandTotal) {
-      const method = el.paymentMethod.value;
-      if (method === "QRIS") {
-        const qrSvg = buildQrisSvg(
-          `PREVIEW|${MERCHANT_NAME}|${MERCHANT_NMID}|${grandTotal}`,
-          `Preview QRIS ${formatRupiah(grandTotal)}`
-        );
-        el.checkoutPaymentPreview.innerHTML = `
-          <div class="payment-preview-inner">
-            <div class="payment-preview-mini-qr">${qrSvg}</div>
-            <div class="payment-preview-text">
-              <strong>📱 QRIS Langsung Tersedia di Web</strong>
-              <p>
-                Scan pakai GoPay, DANA, OVO, ShopeePay, atau Mobile Banking.
-                QRIS lengkap + tombol konfirmasi akan muncul setelah klik
-                <em>Buat Pesanan Sekarang</em> (Total: <strong>${formatRupiah(grandTotal)}</strong>).
-              </p>
-            </div>
-          </div>
-        `;
-      } else if (method === "Tunai (COD)") {
-        el.checkoutPaymentPreview.innerHTML = `
-          <div class="payment-preview-text">
-            <strong>💵 Pembayaran Tunai saat Diantar (COD)</strong>
-            <p>Siapkan uang tunai sebesar <strong>${formatRupiah(grandTotal)}</strong> saat kurir tiba di Lantai ${state.selectedFloor}.</p>
-          </div>
-        `;
-      } else {
-        el.checkoutPaymentPreview.innerHTML = `
-          <div class="payment-preview-text">
-            <strong>🏦 Transfer Bank / DANA Kantin Ambam</strong>
-            <p>DANA / BCA: <strong>0812-3456-7890 (a.n. TitipDonk / Kantin Ambam)</strong> • Nominal: <strong>${formatRupiah(grandTotal)}</strong></p>
-          </div>
-        `;
-      }
     }
 
     function openCheckoutModal() {
@@ -1109,7 +907,6 @@
       el.checkoutSubtotal.textContent = formatRupiah(subtotal);
       el.checkoutDeliveryFee.textContent = `${formatRupiah(shippingFee)} (Lt. ${floor})`;
       el.checkoutTotal.textContent = formatRupiah(grandTotal);
-      renderCheckoutPaymentPreview(grandTotal);
     }
 
     function handleCheckoutSubmit(event) {
@@ -1144,14 +941,7 @@
         deliveryMethod: `Antar FST Lantai ${floor}`,
         floor,
         location: locationText,
-        pickupTime: el.pickupTime.value,
         paymentMethod: el.paymentMethod.value,
-        paymentStatus:
-          el.paymentMethod.value === "QRIS"
-            ? "Menunggu Scan QRIS"
-            : el.paymentMethod.value === "Tunai (COD)"
-            ? "Bayar Tunai saat Diantar"
-            : "Menunggu Transfer",
         subtotal,
         shippingFee,
         total: grandTotal,
@@ -1178,9 +968,8 @@
         `Waktu Pesan: ${order.createdAt}`,
         `Nama: ${order.customerName}`,
         `WhatsApp: ${order.customerWa}`,
-        `Metode: Antar ke ${order.location}`,
-        `Jam Pengantaran: ${order.pickupTime}`,
-        `Pembayaran: ${order.paymentMethod}${order.paymentStatus ? " (" + order.paymentStatus + ")" : ""}`,
+        `Tujuan: ${order.location}`,
+        `Pembayaran: ${order.paymentMethod}`,
         "",
         "*Detail Menu:*"
       ];
@@ -1218,67 +1007,21 @@
         })
         .join("");
 
-      const isQris = order.paymentMethod === "QRIS";
-      const isPaidQris = order.paymentStatus === "Sudah Dibayar via QRIS";
-      let paymentBoxHtml = "";
-
-      if (isQris) {
-        const qrSvg = buildQrisSvg(
-          `000201010212|${MERCHANT_NAME}|${MERCHANT_NMID}|${order.orderNumber}|${order.total}`,
-          `QRIS Pembayaran ${order.orderNumber}`
-        );
-        paymentBoxHtml = `
-          <div class="qris-card">
-            <div class="qris-card-head">
-              <span class="qris-logo-pill">QRIS</span>
-              <div class="qris-merchant-meta">
-                <div>Semua E-Wallet &amp; M-Banking</div>
-              </div>
-            </div>
-            <div class="qris-card-body">
-              <div class="qris-merchant-title">${MERCHANT_NAME}</div>
-              <div class="qris-nmid">NMID: ${MERCHANT_NMID}</div>
-              <div class="qris-svg-frame">
-                ${qrSvg}
-              </div>
-              <div class="qris-amount-pill">Total Scan: ${formatRupiah(order.total)}</div>
-              <div class="qris-status-banner ${isPaidQris ? "paid" : ""}">
-                ${
-                  isPaidQris
-                    ? "✅ Pembayaran QRIS dikonfirmasi! Pesanan segera diantar."
-                    : "⏳ Silakan scan QRIS di atas dengan GoPay / DANA / OVO / ShopeePay / M-Banking"
-                }
-              </div>
-              <div class="qris-actions">
-                <button type="button" class="btn btn-outline btn-sm" id="copy-nominal-btn">
-                  📋 Salin Nominal
-                </button>
-                <button type="button" class="btn btn-outline btn-sm" id="download-qris-btn">
-                  ⬇️ Simpan QRIS
-                </button>
-                <button type="button" class="btn ${isPaidQris ? "btn-outline" : "btn-primary"} btn-sm" id="confirm-qris-paid-btn">
-                  ${isPaidQris ? "✓ Sudah Dibayar" : "✓ Saya Sudah Bayar"}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      } else if (order.paymentMethod === "Transfer Bank / Dana") {
-        paymentBoxHtml = `
+      const paymentBoxHtml =
+        order.paymentMethod === "Transfer Bank / Dana"
+          ? `
           <div class="transfer-info-box">
             <strong>🏦 Transfer Bank / DANA Kantin Ambam</strong>
             <span>DANA / BCA: <strong>0812-3456-7890 (a.n. TitipDonk / Kantin Ambam)</strong></span>
             <span>Nominal Transfer: <strong>${formatRupiah(order.total)}</strong></span>
           </div>
-        `;
-      } else {
-        paymentBoxHtml = `
+        `
+          : `
           <div class="transfer-info-box">
             <strong>💵 Pembayaran Tunai (COD)</strong>
             <span>Siapkan uang tunai sebesar <strong>${formatRupiah(order.total)}</strong> saat kurir tiba di Lantai ${order.floor}.</span>
           </div>
         `;
-      }
 
       el.receiptContent.innerHTML = `
         <div class="receipt-queue-box">
@@ -1295,8 +1038,8 @@
             <span>${escapeHtml(order.customerName)}</span>
           </div>
           <div>
-            <strong>Jam Pengantaran</strong>
-            <span>${escapeHtml(order.pickupTime)}</span>
+            <strong>Waktu Pesan</strong>
+            <span>${escapeHtml(order.createdAt)}</span>
           </div>
           <div>
             <strong>Tujuan Antar</strong>
@@ -1487,20 +1230,6 @@
         renderMenu();
       });
 
-      el.comboPresetList.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-preset-id]");
-        if (!btn) return;
-        const preset = COMBO_PRESETS.find((p) => p.id === btn.dataset.presetId);
-        if (!preset) return;
-        openSauceModal("celup-dada-paha", {
-          sauceCount: 2,
-          sauce1: preset.sauces[0],
-          sauce2: preset.sauces[1],
-          activeSlot: 2,
-          sauceStyle: "Siram Half-Half"
-        });
-      });
-
       el.menuGrid.addEventListener("click", (e) => {
         const sauceBtn = e.target.closest("[data-open-sauce]");
         if (sauceBtn) {
@@ -1602,50 +1331,7 @@
         renderFloorGrid();
         updateCheckoutSummary();
       });
-      el.paymentMethod.addEventListener("change", updateCheckoutSummary);
       el.checkoutForm.addEventListener("submit", handleCheckoutSubmit);
-
-      el.receiptContent.addEventListener("click", async (e) => {
-        if (!state.lastReceipt) return;
-
-        if (e.target.closest("#copy-nominal-btn")) {
-          try {
-            await navigator.clipboard.writeText(String(state.lastReceipt.total));
-            showToast(`Nominal ${formatRupiah(state.lastReceipt.total)} disalin!`);
-          } catch {
-            showToast("Gagal menyalin nominal otomatis.");
-          }
-          return;
-        }
-
-        if (e.target.closest("#download-qris-btn")) {
-          downloadQrisPng(state.lastReceipt);
-          return;
-        }
-
-        if (e.target.closest("#confirm-qris-paid-btn")) {
-          const nextStatus =
-            state.lastReceipt.paymentStatus === "Sudah Dibayar via QRIS"
-              ? "Menunggu Scan QRIS"
-              : "Sudah Dibayar via QRIS";
-          state.lastReceipt.paymentStatus = nextStatus;
-
-          const match = state.history.find(
-            (o) => o.orderNumber === state.lastReceipt.orderNumber
-          );
-          if (match) {
-            match.paymentStatus = nextStatus;
-            saveStorage(STORAGE_HISTORY_KEY, state.history);
-          }
-
-          renderReceipt(state.lastReceipt);
-          showToast(
-            nextStatus === "Sudah Dibayar via QRIS"
-              ? "Status diubah: Sudah Dibayar via QRIS!"
-              : "Status dikembalikan ke Menunggu Scan QRIS."
-          );
-        }
-      });
 
       el.copyReceiptBtn.addEventListener("click", async () => {
         if (!state.lastReceipt) return;
@@ -1685,7 +1371,6 @@
       });
     }
 
-    renderPresets();
     renderMenu();
     renderCart();
     updateHistoryCount();
